@@ -3,11 +3,12 @@
 # localhost; WOL is monkeypatched, no broadcast leaves the runner.
 name: tests
 
-on:
+"on":
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
