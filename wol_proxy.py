@@ -49,9 +49,14 @@ if not BACKEND_URL:
 
 _auth = os.getenv("BACKEND_AUTH_HEADER", "").strip()
 BACKEND_HEADERS: dict[str, str] = {}
-if _auth and ":" in _auth:
-    k, v = _auth.split(":", 1)
-    BACKEND_HEADERS[k.strip()] = v.strip()
+if _auth:
+    if ":" in _auth:
+        # full header form, e.g. "Authorization: Bearer sk-unsloth-..."
+        k, v = _auth.split(":", 1)
+        BACKEND_HEADERS[k.strip()] = v.strip()
+    else:
+        # bare key: Unsloth expects "Authorization: Bearer <key>"
+        BACKEND_HEADERS["Authorization"] = "Bearer " + _auth
 
 MODELS_PATH = os.getenv("MODELS_PATH", "/v1/models")
 
@@ -147,9 +152,14 @@ def _extract_model_ids(payload: Any) -> list[str]:
 
 async def fetch_models(session: ClientSession) -> Optional[dict[str, Any]]:
     try:
-        async with session.get(BACKEND_URL + MODELS_PATH, timeout=ClientTimeout(total=10)) as r:
+        async with session.get(BACKEND_URL + MODELS_PATH, headers=BACKEND_HEADERS,
+                               timeout=ClientTimeout(total=10)) as r:
             if r.status == 200:
                 return await r.json(content_type=None)
+            else:
+                body = (await r.text())[:200]
+                log.warning("fetch_models: backend %s -> HTTP %s: %s",
+                            MODELS_PATH, r.status, body)
     except Exception as e:
         log.debug("fetch_models failed: %s", e)
     return None

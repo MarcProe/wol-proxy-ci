@@ -126,6 +126,16 @@ def test_auth_header_parsed():
     assert wp.BACKEND_HEADERS == {"Authorization": "Bearer sk-test-123"}
 
 
+def test_bare_api_key_gets_bearer_prefix():
+    # Unsloth expects "Authorization: Bearer sk-unsloth-..." — a bare key in
+    # .env must be wrapped automatically (regression: models list came back
+    # 401/empty because the raw key was sent without the Bearer scheme).
+    env = dict(BASE_ENV)
+    env["BACKEND_AUTH_HEADER"] = "sk-unsloth-abcdef0123456789"
+    wp = import_proxy(env)
+    assert wp.BACKEND_HEADERS == {"Authorization": "Bearer sk-unsloth-abcdef0123456789"}
+
+
 def test_backend_host_port_parsing():
     wp = import_proxy(BASE_ENV)
     assert wp._backend_host_port() == ("127.0.0.1", 59999)
