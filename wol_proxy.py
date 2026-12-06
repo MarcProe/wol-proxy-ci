@@ -258,8 +258,11 @@ async def ensure_model_loaded(session: ClientSession, model: str) -> None:
 HOP_BY_HOP = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization",
               "te", "trailer", "transfer-encoding", "upgrade", "host", "content-length"}
 
+SESSION_KEY = web.AppKey("session", ClientSession)
 
-async def proxy_request(request: web.Request, session: ClientSession) -> web.StreamResponse:
+
+async def proxy_request(request: web.Request) -> web.StreamResponse:
+    session: ClientSession = request.app[SESSION_KEY]
     path = request.path
     is_models = path in MODELS_PATHS or path.rstrip("/") in MODELS_PATHS
     is_inference = (not is_models) and any(path.startswith(p) for p in INFERENCE_PREFIXES) \
@@ -317,11 +320,11 @@ async def health(request: web.Request) -> web.Response:
 
 async def on_startup(app: web.Application) -> None:
     connector = TCPConnector(limit=100, ssl=False)
-    app["session"] = ClientSession(connector=connector)
+    app[SESSION_KEY] = ClientSession(connector=connector)
 
 
 async def on_cleanup(app: web.Application) -> None:
-    await app["session"].close()
+    await app[SESSION_KEY].close()
 
 
 def main() -> None:

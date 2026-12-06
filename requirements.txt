@@ -1,4 +1,8 @@
 # wol-proxy
-# Runtime deps: aiohttp only. Python >= 3.10.
+# Runtime deps (Python >= 3.10)
 aiohttp>=3.9,<4
 python-dotenv>=1.0,<2
+
+# Dev/test deps (CI installs these additionally)
+pytest>=8
+pytest-asyncio>=0.23

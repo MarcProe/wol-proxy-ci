@@ -1,0 +1,46 @@
+# CI: unit + integration tests for wol-proxy
+# Runs on push/PR to main. Tests spin up a fake backend + the proxy on
+# localhost; WOL is monkeypatched, no broadcast leaves the runner.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio
+
+      - name: Run tests
+        env:
+          # tests control the environment themselves; keep the runner clean
+          BACKEND_URL: ""
+        run: python -m pytest tests/ -v
+
+      - name: Syntax check proxy module
+        run: python -m py_compile wol_proxy.py
+
+      - name: Docker build (smoke)
+        run: docker build -t wol-proxy:ci .
