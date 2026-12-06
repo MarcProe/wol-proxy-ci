@@ -1,0 +1,7 @@
+# See .env.example for documentation of every variable.
+# Real values live in .env (gitignored) on the deployment host.
+.env
+__pycache__/
+*.pyc
+.venv/
+models-cache.json

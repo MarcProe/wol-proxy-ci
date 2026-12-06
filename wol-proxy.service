@@ -1,0 +1,21 @@
+[Unit]
+Description=wol-proxy — WOL wake-on-demand proxy for OpenAI-compatible LLM backends
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Adjust user/working dir as needed. The service reads .env from WorkingDirectory.
+WorkingDirectory=/opt/wol-proxy
+EnvironmentFile=/opt/wol-proxy/.env
+ExecStart=/opt/wol-proxy/.venv/bin/python /opt/wol-proxy/wol_proxy.py
+Restart=always
+RestartSec=5
+# Hardening (adjust if the WOL broadcast needs raw sockets — UDP broadcast does not)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/wol-proxy
+
+[Install]
+WantedBy=multi-user.target

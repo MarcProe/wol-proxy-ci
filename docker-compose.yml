@@ -1,0 +1,11 @@
+services:
+  wol-proxy:
+    build: .
+    # network_mode host gives direct access to the LAN interface for the
+    # WOL broadcast (WOL_BIND_IP must then be the host LAN IP, e.g. 10.5.5.216).
+    # Alternative: bridge network + WOL_BIND_IP = container IP on that bridge.
+    network_mode: host
+    env_file: .env
+    restart: unless-stopped
+    volumes:
+      - /var/lib/wol-proxy:/var/lib/wol-proxy
